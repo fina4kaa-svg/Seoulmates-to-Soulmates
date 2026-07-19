@@ -46,6 +46,11 @@ function setShadow(spread) {
   else bookShadow.classList.add("shadow-right");
 }
 
+// 2 = full-width spread, 1 = single lone page.
+function spreadWidth(spread) {
+  return spread.left && spread.right ? 2 : 1;
+}
+
 // Spreads are 0-indexed with the cover as spread 1 (index 0).
 const musicTracks = [
   { start: 4, end: 10, src: "audio/Clairo - Sexy to Someone.mp3", volume: 0.3 },
@@ -121,10 +126,12 @@ function flipNext() {
 
   updateMusic(currentSpread + 1);
 
+  const growing = spreadWidth(next) > spreadWidth(cur);
+
   setPage(leafFront, cur.right);
   setPage(leafBack, next.left);
   setPage(rightPage, next.right); // hidden underneath the leaf
-  setShadow(next);
+  if (!growing) setShadow(next);
 
   leaf.style.display = "block";
   setInstant(leaf, "rotateY(0deg)");
@@ -135,6 +142,7 @@ function flipNext() {
     leaf.removeEventListener("transitionend", handler);
     currentSpread++;
     setPage(leftPage, next.left);
+    if (growing) setShadow(next);
     leaf.style.display = "none";
     animating = false;
   });
@@ -149,10 +157,12 @@ function flipPrev() {
 
   updateMusic(currentSpread - 1);
 
+  const growing = spreadWidth(prev) > spreadWidth(cur);
+
   setPage(leafFront, prev.right);
   setPage(leafBack, cur.left);
   setPage(leftPage, prev.left); // hidden underneath the leaf
-  setShadow(prev);
+  if (!growing) setShadow(prev);
 
   leaf.style.display = "block";
   setInstant(leaf, "rotateY(-180deg)");
@@ -163,6 +173,7 @@ function flipPrev() {
     leaf.removeEventListener("transitionend", handler);
     currentSpread--;
     setPage(rightPage, prev.right);
+    if (growing) setShadow(prev);
     leaf.style.display = "none";
     animating = false;
   });
