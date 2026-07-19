@@ -12,3 +12,5 @@
 !video1.mp4
 !WEB_images/
 !WEB_images/**
+!audio/
+!audio/**

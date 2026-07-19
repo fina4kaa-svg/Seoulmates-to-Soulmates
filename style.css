@@ -32,7 +32,7 @@ html, body {
 
 #book {
   position: relative;
-  width: min(97vw, 1450px, 138vh);
+  width: min(93vw, 1600px, 150vh);
   aspect-ratio: 2346 / 1654;
   transform: translateY(9vh);
   cursor: pointer;
