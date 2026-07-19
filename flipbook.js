@@ -73,6 +73,7 @@ function getAudio(track) {
 }
 
 let currentTrackSrc = null;
+let soundOn = true;
 
 function updateMusic(spreadIndex) {
   const track = musicTracks.find((t) => spreadIndex >= t.start && spreadIndex <= t.end);
@@ -88,6 +89,7 @@ function updateMusic(spreadIndex) {
   if (track) {
     const audio = getAudio(track);
     audio.currentTime = track.startAt || 0;
+    audio.muted = !soundOn;
     audio.play().catch(() => {});
   }
 }
@@ -122,6 +124,7 @@ function flipNext() {
   setPage(leafFront, cur.right);
   setPage(leafBack, next.left);
   setPage(rightPage, next.right); // hidden underneath the leaf
+  setShadow(next);
 
   leaf.style.display = "block";
   setInstant(leaf, "rotateY(0deg)");
@@ -132,7 +135,6 @@ function flipNext() {
     leaf.removeEventListener("transitionend", handler);
     currentSpread++;
     setPage(leftPage, next.left);
-    setShadow(next);
     leaf.style.display = "none";
     animating = false;
   });
@@ -150,6 +152,7 @@ function flipPrev() {
   setPage(leafFront, prev.right);
   setPage(leafBack, cur.left);
   setPage(leftPage, prev.left); // hidden underneath the leaf
+  setShadow(prev);
 
   leaf.style.display = "block";
   setInstant(leaf, "rotateY(-180deg)");
@@ -160,7 +163,6 @@ function flipPrev() {
     leaf.removeEventListener("transitionend", handler);
     currentSpread--;
     setPage(rightPage, prev.right);
-    setShadow(prev);
     leaf.style.display = "none";
     animating = false;
   });
@@ -212,4 +214,15 @@ document.querySelectorAll(".toc-item").forEach((item) => {
     e.stopPropagation();
     goToSpread(Number(item.dataset.spread));
   });
+});
+
+const soundToggle = document.getElementById("sound-toggle");
+
+soundToggle.addEventListener("click", () => {
+  soundOn = !soundOn;
+  soundToggle.textContent = soundOn ? "on" : "off";
+  if (currentTrackSrc) {
+    const track = musicTracks.find((t) => t.src === currentTrackSrc);
+    getAudio(track).muted = !soundOn;
+  }
 });
