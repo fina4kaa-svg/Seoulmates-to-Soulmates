@@ -1,0 +1,14 @@
+# Ignore everything by default, then explicitly allow only
+# the files this website actually needs.
+*
+
+!.gitignore
+!index.html
+!style.css
+!flipbook.js
+!jsconfig.json
+!S2S_LOGO-01.svg
+!video1.mov
+!video1.mp4
+!WEB_images/
+!WEB_images/**
