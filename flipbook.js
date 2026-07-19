@@ -229,9 +229,11 @@ document.querySelectorAll(".toc-item").forEach((item) => {
 
 const soundToggle = document.getElementById("sound-toggle");
 
-soundToggle.addEventListener("click", () => {
+soundToggle.addEventListener("pointerdown", (e) => e.stopPropagation());
+soundToggle.addEventListener("click", (e) => {
+  e.stopPropagation();
   soundOn = !soundOn;
-  soundToggle.textContent = soundOn ? "on" : "off";
+  soundToggle.textContent = soundOn ? "sound on" : "sound off";
   if (currentTrackSrc) {
     const track = musicTracks.find((t) => t.src === currentTrackSrc);
     getAudio(track).muted = !soundOn;
