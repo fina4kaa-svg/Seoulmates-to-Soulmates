@@ -128,6 +128,31 @@ html, body {
   width: 240px;
   opacity: 0.5;
   filter: brightness(0) invert(1);
-  pointer-events: none;
+  cursor: pointer;
   z-index: 2;
+}
+
+#toc-menu {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  margin-right: 2vw;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 18vh 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+.toc-item {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 48px;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+
+.toc-item:hover {
+  color: rgba(255, 255, 255, 1);
 }

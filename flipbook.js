@@ -46,6 +46,52 @@ function setShadow(spread) {
   else bookShadow.classList.add("shadow-right");
 }
 
+// Spreads are 0-indexed with the cover as spread 1 (index 0).
+const musicTracks = [
+  { start: 4, end: 10, src: "audio/Clairo - Sexy to Someone.mp3", volume: 0.3 },
+  {
+    start: 12,
+    end: 17,
+    src: "audio/Daft Punk - Something About Us (Official Video).mp3",
+    startAt: 20,
+  },
+  { start: 19, end: spreads.length - 2, src: "audio/Jorja Smith X Preditah - On My Mind.mp3", volume: 0.6},
+];
+
+const audioCache = new Map();
+function getAudio(track) {
+  if (!audioCache.has(track.src)) {
+    const a = new Audio(encodeURI(track.src));
+    a.volume = track.volume ?? 1;
+    a.addEventListener("ended", () => {
+      a.currentTime = track.startAt || 0;
+      a.play().catch(() => {});
+    });
+    audioCache.set(track.src, a);
+  }
+  return audioCache.get(track.src);
+}
+
+let currentTrackSrc = null;
+
+function updateMusic(spreadIndex) {
+  const track = musicTracks.find((t) => spreadIndex >= t.start && spreadIndex <= t.end);
+  const nextSrc = track ? track.src : null;
+  if (nextSrc === currentTrackSrc) return;
+
+  if (currentTrackSrc) {
+    const prevTrack = musicTracks.find((t) => t.src === currentTrackSrc);
+    const prev = getAudio(prevTrack);
+    prev.pause();
+  }
+  currentTrackSrc = nextSrc;
+  if (track) {
+    const audio = getAudio(track);
+    audio.currentTime = track.startAt || 0;
+    audio.play().catch(() => {});
+  }
+}
+
 let currentSpread = 0;
 let animating = false;
 
@@ -70,6 +116,8 @@ function flipNext() {
 
   const cur = spreads[currentSpread];
   const next = spreads[currentSpread + 1];
+
+  updateMusic(currentSpread + 1);
 
   setPage(leafFront, cur.right);
   setPage(leafBack, next.left);
@@ -96,6 +144,8 @@ function flipPrev() {
 
   const cur = spreads[currentSpread];
   const prev = spreads[currentSpread - 1];
+
+  updateMusic(currentSpread - 1);
 
   setPage(leafFront, prev.right);
   setPage(leafBack, cur.left);
@@ -141,4 +191,25 @@ book.addEventListener("pointerup", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") flipNext();
   if (e.key === "ArrowLeft") flipPrev();
+});
+
+function goToSpread(index) {
+  if (animating) return;
+  currentSpread = index;
+  leaf.style.display = "none";
+  setPage(leftPage, spreads[currentSpread].left);
+  setPage(rightPage, spreads[currentSpread].right);
+  setShadow(spreads[currentSpread]);
+  updateMusic(currentSpread);
+}
+
+const logo = document.getElementById("logo-overlay");
+logo.addEventListener("click", () => goToSpread(0));
+
+document.querySelectorAll(".toc-item").forEach((item) => {
+  item.addEventListener("pointerdown", (e) => e.stopPropagation());
+  item.addEventListener("click", (e) => {
+    e.stopPropagation();
+    goToSpread(Number(item.dataset.spread));
+  });
 });
